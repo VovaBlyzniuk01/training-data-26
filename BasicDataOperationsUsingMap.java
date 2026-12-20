@@ -3,135 +3,81 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeMap;
 
 /**
  * Клас BasicDataOperationsUsingMap реалізує операції з колекціями типу Map для зберігання пар ключ-значення.
  *
- * <p>Ключ - record {@link Oak} з характеристиками дуба, значення - місце зростання дуба.</p>
- *
- * <p>Операції, які виконуються для кожного типу Map:</p>
- * <ul>
- *   <li>пошук за ключем;</li>
- *   <li>пошук за значенням (сортування списку пар + binarySearch);</li>
- *   <li>виведення пар ключ-значення на консоль до і після сортування;</li>
- *   <li>сортування за ключами;</li>
- *   <li>визначення найменшого й найбільшого ключа;</li>
- *   <li>додавання пари ключ-значення;</li>
- *   <li>видалення за ключем;</li>
- *   <li>видалення за значенням.</li>
- * </ul>
+ * <p>Ключ - record {@link Sunflower} з характеристиками соняшника, значення - фермерське господарство.</p>
  */
 public class BasicDataOperationsUsingMap {
-    private static final Oak KEY_TO_SEARCH_AND_DELETE = new Oak("Дуб скельний", 120);
-    private static final Oak KEY_TO_ADD = new Oak("Дуб монгольський", 70);
+    private static final Sunflower KEY_TO_SEARCH_AND_DELETE = new Sunflower("Дракон", 190);
+    private static final Sunflower KEY_TO_ADD = new Sunflower("Антей", 195);
 
-    private static final String VALUE_TO_SEARCH_AND_DELETE = "Софіївка";
-    private static final String VALUE_TO_ADD = "Тростянець";
-
-    /**
-     * Компаратор для сортування Map.Entry за значеннями String (місцем зростання).
-     * Використовує природний порядок рядків - String.compareTo().
-     */
-    private static final Comparator<Map.Entry<Oak, String>> CUSTOM_COMPARATOR = Map.Entry.comparingByValue();
-
-    private HashMap<Oak, String> hashMap;
-    private TreeMap<Oak, String> treeMap;
+    private static final String VALUE_TO_SEARCH_AND_DELETE = "Колос";
+    private static final String VALUE_TO_ADD = "Врожай";
 
     /**
-     * Record Oak зберігає характеристики дуба: вид (species) і вік (age).
-     *
-     * <p>Record автоматично генерує:</p>
-     * <ul>
-     *   <li>приватні final поля species і age та канонічний конструктор;</li>
-     *   <li>методи доступу species() і age();</li>
-     *   <li>equals() і hashCode(), які враховують усі компоненти record (species і age).</li>
-     * </ul>
-     *
-     * <p>Вручну реалізовано:</p>
-     * <ul>
-     *   <li>compareTo() - природний порядок: вид за зростанням, потім вік за спаданням;</li>
-     *   <li>toString() - формат Oak{species='...', age=...}, доповнений хеш-кодом.</li>
-     * </ul>
-     *
-     * @param species вид дуба, наприклад "Дуб звичайний"
-     * @param age вік дерева, років
+     * Компаратор для сортування Map.Entry за значеннями String (фермерським господарством).
      */
-    public record Oak(String species, Integer age) implements Comparable<Oak> {
+    private static final Comparator<Map.Entry<Sunflower, String>> CUSTOM_COMPARATOR = Map.Entry.comparingByValue();
 
-        /**
-         * Компактний конструктор перевіряє, що характеристики задані.
-         * Завдяки цьому в compareTo() не потрібно окремо обробляти значення null.
-         */
-        public Oak {
-            Objects.requireNonNull(species, "species не може бути null");
-            Objects.requireNonNull(age, "age не може бути null");
+    private HashMap<Sunflower, String> hashMap;
+    private LinkedHashMap<Sunflower, String> linkedHashMap;
+    private boolean linkedHashMapSorted = false;
+
+    /**
+     * Record Sunflower зберігає характеристики соняшника: сорт (variety) і висоту, см (height).
+     *
+     * @param variety сорт соняшника, наприклад "Ясон"
+     * @param height висота рослини, см
+     */
+    public record Sunflower(String variety, Integer height) implements Comparable<Sunflower> {
+
+        public Sunflower {
+            Objects.requireNonNull(variety, "variety не може бути null");
+            Objects.requireNonNull(height, "height не може бути null");
         }
 
         /**
-         * Порівнює цей дуб з іншим для визначення природного порядку сортування.
+         * Порівнює цей соняшник з іншим для визначення природного порядку сортування.
          *
-         * <p>Критерій порівняння: вид (species) за зростанням, а для однакових видів - вік (age) за спаданням.</p>
-         *
-         * <p>Метод використовується:</p>
-         * <ul>
-         *   <li>TreeMap - для автоматичного впорядкування ключів;</li>
-         *   <li>Collections.sort() - для сортування списку ключів.</li>
-         * </ul>
-         *
-         * <p>Метод узгоджений з equals(): compareTo() повертає 0 тоді й лише тоді,
-         * коли species і age однакові, тобто коли equals() повертає true.</p>
-         *
-         * @param other дуб для порівняння
-         * @return від'ємне число, якщо цей дуб іде раніше за other; 0, якщо вони рівні;
-         *         додатне число, якщо цей дуб іде пізніше за other
+         * <p>Критерій порівняння: сорт (variety) за зростанням, а для однакових сортів - висота (height) за зростанням.</p>
          */
         @Override
-        public int compareTo(Oak other) {
-            // Спочатку порівнюємо за видом (за зростанням)
-            int speciesComparison = this.species.compareTo(other.species);
-            if (speciesComparison != 0) {
-                return speciesComparison;
+        public int compareTo(Sunflower other) {
+            int varietyComparison = this.variety.compareTo(other.variety);
+            if (varietyComparison != 0) {
+                return varietyComparison;
             }
-            // Якщо види однакові, порівнюємо за віком (за спаданням - other порівнюється з this)
-            return other.age.compareTo(this.age);
+            return this.height.compareTo(other.height);
         }
 
-        /**
-         * Повертає рядкове представлення дуба.
-         * Хеш-код додано, щоб у логах було видно, від чого залежить порядок елементів у HashMap.
-         *
-         * @return рядок у форматі Oak{species='...', age=..., hashCode=...}
-         */
         @Override
         public String toString() {
-            return "Oak{species='" + species + "', age=" + age + ", hashCode=" + hashCode() + "}";
+            return "Sunflower{variety='" + variety + "', height=" + height + ", hashCode=" + hashCode() + "}";
         }
     }
 
     /**
      * Конструктор, який ініціалізує об'єкт готовими даними.
-     *
-     * @param hashMap HashMap з початковими даними (ключ: Oak, значення: місце зростання)
-     * @param treeMap TreeMap з початковими даними (ключ: Oak, значення: місце зростання)
      */
-    BasicDataOperationsUsingMap(HashMap<Oak, String> hashMap, TreeMap<Oak, String> treeMap) {
+    BasicDataOperationsUsingMap(HashMap<Sunflower, String> hashMap, LinkedHashMap<Sunflower, String> linkedHashMap) {
         this.hashMap = hashMap;
-        this.treeMap = treeMap;
+        this.linkedHashMap = linkedHashMap;
     }
 
     /**
-     * Виконує комплекс операцій з HashMap і TreeMap: пошук, виведення, сортування, додавання, видалення.
+     * Виконує комплекс операцій з HashMap і LinkedHashMap.
      */
     public void executeDataOperations() {
         // Спочатку працюємо з HashMap
         System.out.println("========= Операції з HashMap =========");
         System.out.println("Початковий розмір HashMap: " + hashMap.size());
 
-        // Пошук до сортування
         findByKeyInHashMap();
         findByValueInHashMap();
         findMinMaxKeyInHashMap();
@@ -140,7 +86,6 @@ public class BasicDataOperationsUsingMap {
         sortHashMap();
         printHashMap();
 
-        // Пошук після сортування
         findByKeyInHashMap();
         findByValueInHashMap();
         findMinMaxKeyInHashMap();
@@ -152,72 +97,59 @@ public class BasicDataOperationsUsingMap {
 
         System.out.println("Кінцевий розмір HashMap: " + hashMap.size());
 
-        // Потім обробляємо TreeMap
-        System.out.println("\n\n========= Операції з TreeMap =========");
-        System.out.println("Початковий розмір TreeMap: " + treeMap.size());
+        // Потім обробляємо LinkedHashMap
+        System.out.println("\n\n========= Операції з LinkedHashMap =========");
+        System.out.println("Початковий розмір LinkedHashMap: " + linkedHashMap.size());
 
-        findByKeyInTreeMap();
-        findByValueInTreeMap();
-        findMinMaxKeyInTreeMap();
+        findByKeyInLinkedHashMap();
+        findByValueInLinkedHashMap();
+        findMinMaxKeyInLinkedHashMap();
 
-        printTreeMap();
+        printLinkedHashMap();
+        sortLinkedHashMap();
+        printLinkedHashMap();
 
-        addEntryToTreeMap();
+        findByKeyInLinkedHashMap();
+        findByValueInLinkedHashMap();
+        findMinMaxKeyInLinkedHashMap();
 
-        removeByKeyFromTreeMap();
-        removeByValueFromTreeMap();
+        addEntryToLinkedHashMap();
 
-        System.out.println("Кінцевий розмір TreeMap: " + treeMap.size());
+        removeByKeyFromLinkedHashMap();
+        removeByValueFromLinkedHashMap();
+
+        System.out.println("Кінцевий розмір LinkedHashMap: " + linkedHashMap.size());
     }
 
     // ===== Методи для HashMap =====
 
-    /**
-     * Виводить вміст HashMap.
-     * HashMap не гарантує жодного порядку елементів: він залежить від hashCode() ключів.
-     */
     private void printHashMap() {
         System.out.println("\n=== Пари ключ-значення в HashMap ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<Oak, String> entry : hashMap.entrySet()) {
+        for (Map.Entry<Sunflower, String> entry : hashMap.entrySet()) {
             System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
         }
 
         PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в HashMap");
     }
 
-    /**
-     * Сортує HashMap за ключами.
-     * Використовує Collections.sort() з природним порядком Oak (Oak.compareTo())
-     * і перезаписує hashMap новою HashMap, заповненою у відсортованому порядку.
-     *
-     * <p>Увага: HashMap не зберігає порядок додавання, тому після сортування порядок
-     * виведення не зміниться. Зберегти відсортований порядок може LinkedHashMap.</p>
-     */
     private void sortHashMap() {
         long timeStart = System.nanoTime();
 
-        // Створюємо список ключів і сортуємо за природним порядком Oak
-        List<Oak> sortedKeys = new ArrayList<>(hashMap.keySet());
+        List<Sunflower> sortedKeys = new ArrayList<>(hashMap.keySet());
         Collections.sort(sortedKeys);
 
-        // Створюємо нову HashMap і додаємо пари у порядку відсортованих ключів
-        HashMap<Oak, String> sortedHashMap = new HashMap<>();
-        for (Oak key : sortedKeys) {
+        HashMap<Sunflower, String> sortedHashMap = new HashMap<>();
+        for (Sunflower key : sortedKeys) {
             sortedHashMap.put(key, hashMap.get(key));
         }
 
-        // Перезаписуємо оригінальну hashMap
         hashMap = sortedHashMap;
 
         PerformanceTracker.displayOperationTime(timeStart, "сортування HashMap за ключами");
     }
 
-    /**
-     * Здійснює пошук елемента за ключем в HashMap.
-     * Використовує Oak.hashCode() для вибору кошика та Oak.equals() для порівняння ключів.
-     */
     void findByKeyInHashMap() {
         long timeStart = System.nanoTime();
 
@@ -227,43 +159,32 @@ public class BasicDataOperationsUsingMap {
 
         if (found) {
             String value = hashMap.get(KEY_TO_SEARCH_AND_DELETE);
-            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' знайдено. Місце зростання: " + value);
+            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' знайдено. Фермерське господарство: " + value);
         } else {
             System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' відсутній в HashMap.");
         }
     }
 
-    /**
-     * Здійснює пошук елемента за значенням в HashMap.
-     * Сортує список Map.Entry за значеннями та використовує бінарний пошук.
-     */
     void findByValueInHashMap() {
         long timeStart = System.nanoTime();
 
-        // Створюємо список пар та сортуємо його за значеннями
-        List<Map.Entry<Oak, String>> entries = new ArrayList<>(hashMap.entrySet());
+        List<Map.Entry<Sunflower, String>> entries = new ArrayList<>(hashMap.entrySet());
         Collections.sort(entries, CUSTOM_COMPARATOR);
 
-        // Тимчасова пара для пошуку: ключ не потрібен, порівнюється лише значення
-        Map.Entry<Oak, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
+        Map.Entry<Sunflower, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
 
         int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
 
         PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в HashMap");
 
         if (position >= 0) {
-            Map.Entry<Oak, String> foundEntry = entries.get(position);
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Дуб: " + foundEntry.getKey());
+            Map.Entry<Sunflower, String> foundEntry = entries.get(position);
+            System.out.println("Фермерське господарство '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Соняшник: " + foundEntry.getKey());
         } else {
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в HashMap.");
+            System.out.println("Фермерське господарство '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в HashMap.");
         }
     }
 
-    /**
-     * Визначає найменший і найбільший ключі в HashMap.
-     * HashMap не зберігає порядок ключів, тому потрібен перебір усіх ключів - O(n),
-     * і сортування HashMap цього не змінює.
-     */
     void findMinMaxKeyInHashMap() {
         if (hashMap.isEmpty()) {
             System.out.println("HashMap порожня: найменшого й найбільшого ключа немає.");
@@ -272,17 +193,14 @@ public class BasicDataOperationsUsingMap {
 
         long timeStart = System.nanoTime();
 
-        Oak minKey = Collections.min(hashMap.keySet());
-        Oak maxKey = Collections.max(hashMap.keySet());
+        Sunflower minKey = Collections.min(hashMap.keySet());
+        Sunflower maxKey = Collections.max(hashMap.keySet());
 
         PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в HashMap");
 
         System.out.println("Найменший ключ: " + minKey + ", найбільший ключ: " + maxKey);
     }
 
-    /**
-     * Додає новий запис до HashMap.
-     */
     void addEntryToHashMap() {
         long timeStart = System.nanoTime();
 
@@ -290,12 +208,9 @@ public class BasicDataOperationsUsingMap {
 
         PerformanceTracker.displayOperationTime(timeStart, "додавання запису до HashMap");
 
-        System.out.println("Додано новий запис: дуб='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
+        System.out.println("Додано новий запис: соняшник='" + KEY_TO_ADD + "', фермерське господарство='" + VALUE_TO_ADD + "'");
     }
 
-    /**
-     * Видаляє запис з HashMap за ключем.
-     */
     void removeByKeyFromHashMap() {
         long timeStart = System.nanoTime();
 
@@ -304,191 +219,186 @@ public class BasicDataOperationsUsingMap {
         PerformanceTracker.displayOperationTime(timeStart, "видалення за ключем з HashMap");
 
         if (removedValue != null) {
-            System.out.println("Видалено запис з ключем '" + KEY_TO_SEARCH_AND_DELETE + "'. Місце зростання було: " + removedValue);
+            System.out.println("Видалено запис з ключем '" + KEY_TO_SEARCH_AND_DELETE + "'. Фермерське господарство було: " + removedValue);
         } else {
             System.out.println("Ключ '" + KEY_TO_SEARCH_AND_DELETE + "' не знайдено для видалення.");
         }
     }
 
-    /**
-     * Видаляє записи з HashMap за значенням.
-     */
     void removeByValueFromHashMap() {
         long timeStart = System.nanoTime();
 
-        List<Oak> keysToRemove = new ArrayList<>();
-        for (Map.Entry<Oak, String> entry : hashMap.entrySet()) {
+        List<Sunflower> keysToRemove = new ArrayList<>();
+        for (Map.Entry<Sunflower, String> entry : hashMap.entrySet()) {
             if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
                 keysToRemove.add(entry.getKey());
             }
         }
 
-        for (Oak key : keysToRemove) {
+        for (Sunflower key : keysToRemove) {
             hashMap.remove(key);
         }
 
         PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з HashMap");
 
-        System.out.println("Видалено " + keysToRemove.size() + " записів з місцем зростання '" + VALUE_TO_SEARCH_AND_DELETE + "'");
+        System.out.println("Видалено " + keysToRemove.size() + " записів з фермерським господарством '" + VALUE_TO_SEARCH_AND_DELETE + "'");
     }
 
-    // ===== Методи для TreeMap =====
+    // ===== Методи для LinkedHashMap =====
 
-    /**
-     * Виводить вміст TreeMap.
-     * TreeMap завжди впорядкована за ключами (вид за зростанням, вік за спаданням).
-     */
-    private void printTreeMap() {
-        System.out.println("\n=== Пари ключ-значення в TreeMap ===");
+    private void printLinkedHashMap() {
+        System.out.println("\n=== Пари ключ-значення в LinkedHashMap ===");
         long timeStart = System.nanoTime();
 
-        for (Map.Entry<Oak, String> entry : treeMap.entrySet()) {
+        for (Map.Entry<Sunflower, String> entry : linkedHashMap.entrySet()) {
             System.out.println("  " + entry.getKey() + " -> " + entry.getValue());
         }
 
-        PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "виведення пар ключ-значення в LinkedHashMap");
     }
 
-    /**
-     * Здійснює пошук елемента за ключем в TreeMap.
-     * Використовує Oak.compareTo() для навігації по червоно-чорному дереву.
-     */
-    void findByKeyInTreeMap() {
+    private void sortLinkedHashMap() {
         long timeStart = System.nanoTime();
 
-        boolean found = treeMap.containsKey(KEY_TO_SEARCH_AND_DELETE);
+        List<Sunflower> sortedKeys = new ArrayList<>(linkedHashMap.keySet());
+        Collections.sort(sortedKeys);
 
-        PerformanceTracker.displayOperationTime(timeStart, "пошук за ключем в TreeMap");
+        LinkedHashMap<Sunflower, String> sortedLinkedHashMap = new LinkedHashMap<>();
+        for (Sunflower key : sortedKeys) {
+            sortedLinkedHashMap.put(key, linkedHashMap.get(key));
+        }
+
+        linkedHashMap = sortedLinkedHashMap;
+        linkedHashMapSorted = true;
+
+        PerformanceTracker.displayOperationTime(timeStart, "сортування LinkedHashMap за ключами");
+    }
+
+    void findByKeyInLinkedHashMap() {
+        long timeStart = System.nanoTime();
+
+        boolean found = linkedHashMap.containsKey(KEY_TO_SEARCH_AND_DELETE);
+
+        PerformanceTracker.displayOperationTime(timeStart, "пошук за ключем в LinkedHashMap");
 
         if (found) {
-            String value = treeMap.get(KEY_TO_SEARCH_AND_DELETE);
-            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' знайдено. Місце зростання: " + value);
+            String value = linkedHashMap.get(KEY_TO_SEARCH_AND_DELETE);
+            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' знайдено. Фермерське господарство: " + value);
         } else {
-            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' відсутній в TreeMap.");
+            System.out.println("Елемент з ключем '" + KEY_TO_SEARCH_AND_DELETE + "' відсутній в LinkedHashMap.");
         }
     }
 
-    /**
-     * Здійснює пошук елемента за значенням в TreeMap.
-     * Сортує список Map.Entry за значеннями та використовує бінарний пошук.
-     */
-    void findByValueInTreeMap() {
+    void findByValueInLinkedHashMap() {
         long timeStart = System.nanoTime();
 
-        List<Map.Entry<Oak, String>> entries = new ArrayList<>(treeMap.entrySet());
+        List<Map.Entry<Sunflower, String>> entries = new ArrayList<>(linkedHashMap.entrySet());
         Collections.sort(entries, CUSTOM_COMPARATOR);
 
-        Map.Entry<Oak, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
+        Map.Entry<Sunflower, String> searchEntry = new AbstractMap.SimpleEntry<>(null, VALUE_TO_SEARCH_AND_DELETE);
 
         int position = Collections.binarySearch(entries, searchEntry, CUSTOM_COMPARATOR);
 
-        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "бінарний пошук за значенням в LinkedHashMap");
 
         if (position >= 0) {
-            Map.Entry<Oak, String> foundEntry = entries.get(position);
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Дуб: " + foundEntry.getKey());
+            Map.Entry<Sunflower, String> foundEntry = entries.get(position);
+            System.out.println("Фермерське господарство '" + VALUE_TO_SEARCH_AND_DELETE + "' знайдено. Соняшник: " + foundEntry.getKey());
         } else {
-            System.out.println("Місце зростання '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в TreeMap.");
+            System.out.println("Фермерське господарство '" + VALUE_TO_SEARCH_AND_DELETE + "' відсутнє в LinkedHashMap.");
         }
     }
 
-    /**
-     * Визначає найменший і найбільший ключі в TreeMap.
-     * TreeMap реалізує SequencedMap (Java 21) і впорядкована за Oak.compareTo(),
-     * тому перший і останній записи - це найменший і найбільший ключі; перебір не потрібен.
-     */
-    void findMinMaxKeyInTreeMap() {
-        if (treeMap.isEmpty()) {
-            System.out.println("TreeMap порожня: найменшого й найбільшого ключа немає.");
+    void findMinMaxKeyInLinkedHashMap() {
+        if (linkedHashMap.isEmpty()) {
+            System.out.println("LinkedHashMap порожня: найменшого й найбільшого ключа немає.");
             return;
         }
 
         long timeStart = System.nanoTime();
 
-        Oak minKey = treeMap.firstEntry().getKey();
-        Oak maxKey = treeMap.lastEntry().getKey();
+        Sunflower minKey;
+        Sunflower maxKey;
+        if (linkedHashMapSorted) {
+            // Порядок додавання збігається з порядком ключів - перебір не потрібен
+            minKey = linkedHashMap.firstEntry().getKey();
+            maxKey = linkedHashMap.lastEntry().getKey();
+        } else {
+            // Порядок додавання не пов'язаний з compareTo() - потрібен перебір
+            minKey = Collections.min(linkedHashMap.keySet());
+            maxKey = Collections.max(linkedHashMap.keySet());
+        }
 
-        PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "визначення найменшого й найбільшого ключа в LinkedHashMap");
 
         System.out.println("Найменший ключ: " + minKey + ", найбільший ключ: " + maxKey);
     }
 
-    /**
-     * Додає новий запис до TreeMap.
-     */
-    void addEntryToTreeMap() {
+    void addEntryToLinkedHashMap() {
         long timeStart = System.nanoTime();
 
-        treeMap.put(KEY_TO_ADD, VALUE_TO_ADD);
+        linkedHashMap.put(KEY_TO_ADD, VALUE_TO_ADD);
+        linkedHashMapSorted = false;
 
-        PerformanceTracker.displayOperationTime(timeStart, "додавання запису до TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "додавання запису до LinkedHashMap");
 
-        System.out.println("Додано новий запис: дуб='" + KEY_TO_ADD + "', місце зростання='" + VALUE_TO_ADD + "'");
+        System.out.println("Додано новий запис: соняшник='" + KEY_TO_ADD + "', фермерське господарство='" + VALUE_TO_ADD + "'");
     }
 
-    /**
-     * Видаляє запис з TreeMap за ключем.
-     */
-    void removeByKeyFromTreeMap() {
+    void removeByKeyFromLinkedHashMap() {
         long timeStart = System.nanoTime();
 
-        String removedValue = treeMap.remove(KEY_TO_SEARCH_AND_DELETE);
+        String removedValue = linkedHashMap.remove(KEY_TO_SEARCH_AND_DELETE);
 
-        PerformanceTracker.displayOperationTime(timeStart, "видалення за ключем з TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "видалення за ключем з LinkedHashMap");
 
         if (removedValue != null) {
-            System.out.println("Видалено запис з ключем '" + KEY_TO_SEARCH_AND_DELETE + "'. Місце зростання було: " + removedValue);
+            System.out.println("Видалено запис з ключем '" + KEY_TO_SEARCH_AND_DELETE + "'. Фермерське господарство було: " + removedValue);
         } else {
             System.out.println("Ключ '" + KEY_TO_SEARCH_AND_DELETE + "' не знайдено для видалення.");
         }
     }
 
-    /**
-     * Видаляє записи з TreeMap за значенням.
-     */
-    void removeByValueFromTreeMap() {
+    void removeByValueFromLinkedHashMap() {
         long timeStart = System.nanoTime();
 
-        List<Oak> keysToRemove = new ArrayList<>();
-        for (Map.Entry<Oak, String> entry : treeMap.entrySet()) {
+        List<Sunflower> keysToRemove = new ArrayList<>();
+        for (Map.Entry<Sunflower, String> entry : linkedHashMap.entrySet()) {
             if (VALUE_TO_SEARCH_AND_DELETE.equals(entry.getValue())) {
                 keysToRemove.add(entry.getKey());
             }
         }
 
-        for (Oak key : keysToRemove) {
-            treeMap.remove(key);
+        for (Sunflower key : keysToRemove) {
+            linkedHashMap.remove(key);
         }
 
-        PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з TreeMap");
+        PerformanceTracker.displayOperationTime(timeStart, "видалення за значенням з LinkedHashMap");
 
-        System.out.println("Видалено " + keysToRemove.size() + " записів з місцем зростання '" + VALUE_TO_SEARCH_AND_DELETE + "'");
+        System.out.println("Видалено " + keysToRemove.size() + " записів з фермерським господарством '" + VALUE_TO_SEARCH_AND_DELETE + "'");
     }
 
     /**
      * Головний метод для запуску програми.
      */
     public static void main(String[] args) {
-        // Початкові дані (ключ: Oak, значення: місце зростання).
-        // Map.of() створює незмінну Map, тому з неї створюються копії, які можна змінювати.
-        Map<Oak, String> oaks = Map.of(
-            new Oak("Дуб звичайний", 250), "Софіївка",
-            new Oak("Дуб червоний", 80), "Голосіївський парк",
-            new Oak("Дуб скельний", 120), "Холодний Яр",
-            new Oak("Дуб звичайний", 1000), "Холодний Яр",
-            new Oak("Дуб пухнастий", 60), "Ботанічний сад імені Фоміна",
-            new Oak("Дуб болотяний", 45), "Софіївка",
-            new Oak("Дуб червоний", 35), "Ботанічний сад імені Фоміна",
-            new Oak("Дуб австрійський", 90), "Олександрія",
-            new Oak("Дуб звичайний", 500), "Олександрія",
-            new Oak("Дуб скельний", 300), "Тростянець"
+        Map<Sunflower, String> sunflowers = Map.of(
+            new Sunflower("Ясон", 180), "Колос",
+            new Sunflower("Запорізький 28", 165), "Нива",
+            new Sunflower("Дракон", 190), "Обрій",
+            new Sunflower("Ясон", 172), "Світанок",
+            new Sunflower("Сонячний", 155), "Колос",
+            new Sunflower("Богатир", 210), "Злагода",
+            new Sunflower("Дракон", 185), "Добробут",
+            new Sunflower("Політ", 160), "Родючість",
+            new Sunflower("Запорізький 28", 170), "Лан",
+            new Sunflower("Оріон", 175), "Хлібороб"
         );
 
-        HashMap<Oak, String> hashMap = new HashMap<>(oaks);
-        TreeMap<Oak, String> treeMap = new TreeMap<>(oaks);
+        HashMap<Sunflower, String> hashMap = new HashMap<>(sunflowers);
+        LinkedHashMap<Sunflower, String> linkedHashMap = new LinkedHashMap<>(sunflowers);
 
-        // Створюємо об'єкт і виконуємо операції
-        BasicDataOperationsUsingMap operations = new BasicDataOperationsUsingMap(hashMap, treeMap);
+        BasicDataOperationsUsingMap operations = new BasicDataOperationsUsingMap(hashMap, linkedHashMap);
         operations.executeDataOperations();
     }
 }
