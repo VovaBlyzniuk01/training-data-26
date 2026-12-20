@@ -1,110 +1,73 @@
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Клас BasicDataOperationsUsingSet реалізує операції з множиною HashSet для LocalDateTime
- * з використанням лямбда-виразів і Stream API.
- *
- * <p>Методи класу:</p>
- * <ul>
- *   <li>{@link #executeDataAnalysis()} - Запускає аналіз даних.</li>
- *   <li>{@link #findInSet()} - Пошук значення в множині LocalDateTime.</li>
- *   <li>{@link #locateMinMaxInSet()} - Знаходить мінімальне і максимальне значення в множині.</li>
- *   <li>{@link #analyzeDuplicates()} - Порівнює кількість вхідних значень і елементів множини.</li>
- * </ul>
+ * Клас BasicDataOperationsUsingSet реалізує операції з множиною HashSet для Instant (Stream API).
  */
 public class BasicDataOperationsUsingSet {
-    LocalDateTime dateTimeValueToSearch;
+    Instant valueToSearch;
     int sourceValueCount;
-    Set<LocalDateTime> dateTimeSet = new HashSet<>();
+    Set<Instant> valueSet = new HashSet<>();
 
-    /**
-     * Конструктор, який iнiцiалiзує об'єкт з готовими даними.
-     *
-     * @param dateTimeValueToSearch Значення для пошуку
-     * @param dateTimeArray Масив LocalDateTime
-     */
-    BasicDataOperationsUsingSet(LocalDateTime dateTimeValueToSearch, LocalDateTime[] dateTimeArray) {
-        this.dateTimeValueToSearch = dateTimeValueToSearch;
-        this.sourceValueCount = dateTimeArray.length;
-        this.dateTimeSet = new HashSet<>(Arrays.asList(dateTimeArray));
+    BasicDataOperationsUsingSet(Instant valueToSearch, Instant[] valueArray) {
+        this.valueToSearch = valueToSearch;
+        this.sourceValueCount = valueArray.length;
+        this.valueSet = new HashSet<>(Arrays.asList(valueArray));
     }
 
-    /**
-     * Запускає комплексний аналіз даних з використанням множини HashSet.
-     *
-     * Метод виконує пошук, визначення граничних значень і аналіз повторів у множині LocalDateTime.
-     */
     public void executeDataAnalysis() {
         findInSet();
         locateMinMaxInSet();
         analyzeDuplicates();
 
-        // зберігаємо до файлу відсортовані унікальні значення з HashSet (без повторів)
-        LocalDateTime[] sortedSetValues = dateTimeSet.stream()
+        Instant[] sortedSetValues = valueSet.stream()
                 .sorted()
-                .toArray(LocalDateTime[]::new);
+                .toArray(Instant[]::new);
         DataFileHandler.writeArrayToFile(sortedSetValues, BasicDataOperations.SORTED_FILE_PREFIX + ".set.data");
     }
 
-    /**
-     * Здійснює пошук конкретного значення в множині дати та часу.
-     */
     private void findInSet() {
-        // назву операції будуємо до заміру, щоб склеювання рядка не потрапило у вимір
-        String operationName = "пошук елемента '" + dateTimeValueToSearch + "' в HashSet<LocalDateTime>";
+        String operationName = "пошук елемента '" + valueToSearch + "' в HashSet<Instant>";
         long timeStart = System.nanoTime();
 
-        // anyMatch() перебирає елементи потоку, доки предикат не поверне true: це лінійний
-        // пошук, O(n). Метод contains() знайшов би елемент HashSet без перебору, за O(1).
-        boolean elementExists = dateTimeSet.stream()
-                .anyMatch(dateTime -> dateTime.equals(dateTimeValueToSearch));
+        boolean elementExists = valueSet.stream()
+                .anyMatch(value -> value.equals(valueToSearch));
 
         PerformanceTracker.displayOperationTime(timeStart, operationName);
 
         if (elementExists) {
-            System.out.println("Елемент '" + dateTimeValueToSearch + "' знайдено в HashSet");
+            System.out.println("Елемент '" + valueToSearch + "' знайдено в HashSet");
         } else {
-            System.out.println("Елемент '" + dateTimeValueToSearch + "' відсутній в HashSet.");
+            System.out.println("Елемент '" + valueToSearch + "' відсутній в HashSet.");
         }
     }
 
-    /**
-     * Визначає найменше та найбільше значення в множині LocalDateTime.
-     */
     private void locateMinMaxInSet() {
-        if (dateTimeSet == null || dateTimeSet.isEmpty()) {
+        if (valueSet == null || valueSet.isEmpty()) {
             System.out.println("HashSet є пустим або не ініціалізованим.");
             return;
         }
 
         long timeStart = System.nanoTime();
 
-        // HashSet розкладає елементи за хеш-кодами, а не за порядком дат, тому найменша
-        // і найбільша дати можуть лежати будь-де. min() і max() - термінальні операції:
-        // кожна обходить увесь потік і порівнює елементи через compareTo(), O(n).
-        // Результат - Optional<LocalDateTime>; множина не порожня, тому значення є.
-        LocalDateTime minValue = dateTimeSet.stream()
-                .min(LocalDateTime::compareTo)
+        Instant minValue = valueSet.stream()
+                .min(Instant::compareTo)
                 .orElseThrow();
-        LocalDateTime maxValue = dateTimeSet.stream()
-                .max(LocalDateTime::compareTo)
+        Instant maxValue = valueSet.stream()
+                .max(Instant::compareTo)
                 .orElseThrow();
 
-        PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмальної i максимальної дати в HashSet<LocalDateTime>");
+        PerformanceTracker.displayOperationTime(timeStart, "визначення мiнiмального i максимального значення в HashSet<Instant>");
 
         System.out.println("Найменше значення в HashSet: " + minValue);
         System.out.println("Найбільше значення в HashSet: " + maxValue);
     }
 
-    /**
-     * Порівнює кількість вхідних значень і елементів множини: різниця — це відкинуті повтори.
-     */
     private void analyzeDuplicates() {
         System.out.println("Кiлькiсть вхiдних значень: " + sourceValueCount);
-        System.out.println("Кiлькiсть елементiв в HashSet: " + dateTimeSet.size());
-        System.out.println("Повторних входжень, вiдкинутих HashSet: " + (sourceValueCount - dateTimeSet.size()));
+        System.out.println("Кiлькiсть елементiв в HashSet: " + valueSet.size());
+        System.out.println("Повторних входжень, вiдкинутих HashSet: " + (sourceValueCount - valueSet.size()));
     }
 }

@@ -1,7 +1,4 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
@@ -9,7 +6,7 @@
             "name": "BasicDataOperations",
             "request": "launch",
             "mainClass": "${file}",
-            "args": "2026-06-21T09:46:21 2026-06-01T00:00:00 2026-08-31T23:59:59"
+            "args": "2026-08-08T01:17:31Z 2026-06-01T00:00:00Z 2026-08-31T23:59:59Z"
         }
     ]
 }
